@@ -32,7 +32,7 @@
     <link rel="manifest" href="../site.webmanifest?v=273889a7e3" />
     <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/instrument-serif-400-3.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-var-1.woff2" crossorigin />
-    <link rel="stylesheet" href="../assets/dist/site.d0d1565a70.css" />
+    <link rel="stylesheet" href="../assets/dist/site.e34fc1d0bf.css" />
 
 
 
@@ -40,7 +40,7 @@
     <script src="../config.js"></script>
     <script type="module" src="../assets/dist/1f605a4218/js/main.js"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://pose-parquet.com/"},{"@type":"ListItem","position":2,"name":"Tutoriels","item":"https://pose-parquet.com/tutoriels/"},{"@type":"ListItem","position":3,"name":"%%PP_H1%%"}]}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","headline":"%%PP_H1%%","description":"%%PP_DESCRIPTION%%","image":"https://pose-parquet.com/assets/images/og-default.jpg","inLanguage":"fr-FR","datePublished":"2001-01-01","author":{"@type":"Organization","name":"Pose Parquet","url":"https://pose-parquet.com/a-propos/"},"publisher":{"@type":"Organization","name":"Pose Parquet"},"mainEntityOfPage":"https://pose-parquet.com/tutoriels/apercu.html"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","headline":"%%PP_H1%%","description":"%%PP_DESCRIPTION%%","image":"https://pose-parquet.com/assets/images/og-default.jpg","inLanguage":"fr-FR","datePublished":"2001-01-01","author":{"@type":"Organization","@id":"https://pose-parquet.com/#organisation","name":"Pose Parquet","url":"https://pose-parquet.com","logo":"https://pose-parquet.com/assets/images/wp-246-rogne.png"},"publisher":{"@type":"Organization","@id":"https://pose-parquet.com/#organisation","name":"Pose Parquet","url":"https://pose-parquet.com","logo":"https://pose-parquet.com/assets/images/wp-246-rogne.png"},"mainEntityOfPage":"https://pose-parquet.com/tutoriels/apercu.html","name":"%%PP_H1%%"}</script>
   </head>
   <body class="page">
     <a class="skip-link" href="#contenu">Aller au contenu</a>

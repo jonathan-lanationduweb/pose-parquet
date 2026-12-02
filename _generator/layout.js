@@ -33,6 +33,7 @@ const NAV = [
   { href: 'tutoriels/', cle: 'tutoriels', section: 'tutoriels' },
   { href: 'inspiration/', cle: 'inspiration', section: 'inspiration' },
   { href: 'outils/', cle: 'outils', section: 'outils' },
+  { href: 'blog/', cle: 'blog', section: 'blog', siArticles: true },
   { href: 'a-propos/', cle: 'a_propos', section: 'a-propos' },
 ];
 
@@ -40,8 +41,14 @@ const DRAWER_EXTRA = [
   { href: 'contact/', cle: 'contact', section: 'contact' },
 ];
 
+const navOrdonnee = () => {
+  const voulu = String(REGLAGES.nav_ordre || '').split(',').map((c) => c.trim());
+  const rang = (cle) => (voulu.includes(cle) ? voulu.indexOf(cle) : voulu.length + NAV.findIndex((i) => i.cle === cle));
+  return [...NAV].sort((a, b) => rang(a.cle) - rang(b.cle));
+};
+
 const visibles = (liste) =>
-  liste.filter((item) => REGLAGES[`nav_${item.cle}_afficher`]).map((item) => ({ ...item, label: T.texte(REGLAGES[`nav_${item.cle}`]) }));
+  liste.filter((item) => REGLAGES[`nav_${item.cle}_afficher`] && (!item.siArticles || require('./content-blog').ARTICLES.length)).map((item) => ({ ...item, label: T.texte(REGLAGES[`nav_${item.cle}`]) }));
 
 
 const motsDuNom = () => {
@@ -60,12 +67,12 @@ const mark = symbol('brand__mark');
 const arrow = `<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg>`;
 
 function header(p) {
-  const links = visibles(NAV).map(
+  const links = visibles(navOrdonnee()).map(
     (item) =>
       `<li><a class="nav__link" href="${p}${item.href}" data-nav-section="${item.section}">${item.label}</a></li>`
   ).join('\n            ');
 
-  const drawerLinks = visibles([...NAV, ...DRAWER_EXTRA])
+  const drawerLinks = visibles([...navOrdonnee(), ...DRAWER_EXTRA])
     .map(
       (item, index) =>
         `<a class="drawer__link" href="${p}${item.href}"><span>${String(index + 1).padStart(2, '0')}</span>${item.label}</a>`
@@ -365,6 +372,7 @@ ${favicon(p, build)}
     <div ${mount} role="main" id="contenu" data-base="${p}"${REGLAGES.logo && REGLAGES.logo.chemin ? ` data-logo="${p}${T.attribut(REGLAGES.logo.chemin)}"${logoWebp(REGLAGES.logo.chemin) ? ` data-logo-webp="${p}${T.attribut(logoWebp(REGLAGES.logo.chemin))}"` : ''}` : ''}>
       <h1 class="app-loading-title">${page.h1 || page.title}</h1>
       <noscript>
+        ${page.presentation ? `<p class="studio__noscript">${page.presentation}</p>` : ''}
         <p class="studio__noscript">Le visualiseur a besoin de JavaScript pour calculer le rendu dans votre navigateur.
         Vous pouvez lire la présentation de l’outil sur la page
         <a href="${p}outils/visualiseur.html">Visualiser ma pièce</a>.</p>
