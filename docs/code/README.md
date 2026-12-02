@@ -30847,3 +30847,4 @@ Mesure locale après correction : 0 sur toutes les pages, 0,01 à 0,02 pour le S
 ## En-tête des articles, guides, tutoriels et motifs (24 novembre 2026)
 
 - Sur ordinateur (à partir de 62rem), l'en-tête est en deux colonnes de même largeur, centrées en hauteur (`css/pages/article.css`). L'introduction fait au plus 58 caractères de large. Avant, la colonne de droite (0,65fr, 42ch) était trop étroite : une introduction longue montait nettement plus haut que le titre. Le mobile ne change pas.
+- Déploiement : `backend/deploy/faire-paquet.js` traite `blog` comme un dossier facultatif (`optionalDirs`). Sans article, le dossier n'existe plus et le paquet se construit quand même ; tous les autres dossiers publics restent obligatoires.
