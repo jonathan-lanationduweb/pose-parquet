@@ -11,6 +11,23 @@ const STUDIO_URL = 'studio.html';
 
 const { PAGES } = require('./content-pages');
 
+const NOMS_MOTIFS = { lames: 'lames droites', 'point-de-hongrie': 'point de Hongrie', 'baton-rompu': 'bâton rompu' };
+const MOTIFS_STUDIO = () => require('../js/scene/product.js').KNOWN_PATTERNS.map((m) => NOMS_MOTIFS[m] || m);
+const listeFr = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}` : l.join(''));
+
+const PRESENTATION_STUDIO = () =>
+  `Le visualiseur de parquet montre un sol posé dans une vraie pièce. Choisissez l’une des ${NB_PIECES_LETTRES} pièces d’exemple ou importez la photo de la vôtre, puis essayez ${NB_PREMIBEL_VISU} références de parquet Premibel et ${enLettres(NB_MOTIFS)} motifs de pose : ${listeFr(MOTIFS_STUDIO())}. Le mode avant / après et la comparaison de ${enLettres(MAX_VERSIONS)} versions aident à choisir une teinte et un motif. L’outil est gratuit et sans inscription ; le rendu est calculé dans votre navigateur et reste indicatif.`;
+
+const FONCTIONS_STUDIO = () => [
+  `${MAJ_PIECES} pièces d’exemple`,
+  'Import de la photo de votre pièce',
+  `${NB_PREMIBEL_VISU} références de parquet Premibel à essayer`,
+  `Motifs de pose : ${listeFr(MOTIFS_STUDIO())}`,
+  'Mode avant / après',
+  `Comparaison de ${enLettres(MAX_VERSIONS)} versions`,
+  'Rendu indicatif calculé dans le navigateur',
+];
+
 function buildStudioPage(write) {
   write(
     'outils/studio.html',
@@ -18,6 +35,7 @@ function buildStudioPage(write) {
       title: PAGES['studio'].titre,
       description: PAGES['studio'].description,
       h1: 'Visualiseur Parquet',
+      presentation: PRESENTATION_STUDIO(),
       path: 'outils/studio.html',
       depth: 1,
       jsonld: [
@@ -32,6 +50,7 @@ function buildStudioPage(write) {
           inLanguage: 'fr-FR',
           isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+          featureList: FONCTIONS_STUDIO(),
         },
       ],
     })

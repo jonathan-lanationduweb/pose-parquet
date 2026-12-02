@@ -30830,3 +30830,20 @@ Mesure locale après correction : 0 sur toutes les pages, 0,01 à 0,02 pour le S
 - **Mise en page du logo** : dans un conteneur flex, Chrome compte la balise `<source>` comme un élément vide et ajoute l'espacement (`gap`) devant le logo. Les règles `> picture { display: contents; }` et `> picture > source { display: none; }` (header.css, footer.css, studio-app.css, product-app.css) gardent le logo au même pixel qu'avant.
 - **Photos du Studio, du visualiseur produit et de l'aperçu** : `loadSceneImage()` (js/scene/image-loader.js) charge `room-xxx-1600.webp` (ou `-1120.webp` sur petit écran), puis le JPG de même taille, puis le JPG d'origine si le précédent échoue. `variantesScene()` donne la même liste d'adresses ; le Studio l'utilise pour la photo affichée pendant le chargement.
 - **Images restées en `<img>` simple dans le HTML** (photos dans le corps des guides, y compris celles saisies dans WordPress) : `_generator/images-webp.js` les entoure d'un `<picture>` au moment de la génération quand des variantes `nom-LARGEUR.webp` existent dans `assets/images`. Les images déjà dans un `<picture>`, celles qui ont un `srcset` et la photo de l'aperçu (`data-photo`, gérée par le script) ne sont pas touchées.
+
+## Lien Blog dans le menu (24 novembre 2026)
+
+- Le menu du haut et le menu mobile ont une entrée « Blog » (`NAV` dans `_generator/layout.js`, marquée `siArticles`). Elle n'apparaît que s'il existe au moins un article publié, comme le lien Blog du pied de page.
+- Son libellé et sa case « afficher » sont dans WordPress, Mon site → Navigation (`nav_blog`, `nav_blog_afficher`, déclarés dans `_generator/content-site.js`). Pour qu'un nouveau réglage apparaisse dans WordPress : `node _generator/exporter-wordpress.js`, puis `php backend/pose-parquet-core/tools/importer-champs.php <racine WordPress> data/wordpress/import.json` (n'écrase aucune saisie).
+- Sans article publié, la page `/blog/` n'est plus générée du tout. À chaque génération, `nettoyerBlog()` (`_generator/build.js`) retire du dossier `blog/` les pages d'articles qui ne sont plus dans WordPress, ainsi que la page d'accueil du blog quand il n'y a plus d'article. Un article dépublié ou supprimé ne reste donc pas en ligne.
+
+## Ordre du menu modifiable (24 novembre 2026)
+
+- WordPress, Mon site → En-tête & navigation → carte « Ordre du menu » : glisser-déposer ou flèches haut/bas (utilisables au clavier, position annoncée aux lecteurs d'écran). Le rendu est dans `MonSite::ordre_menu()` et le comportement dans `assets/admin.js` (bloc `[data-pp-ordre]`).
+- La valeur est enregistrée dans le réglage `nav_ordre` (clés séparées par des virgules, déclaré dans `_generator/content-site.js`). Ce réglage n'a pas de ligne de saisie dans le tableau Navigation.
+- Le générateur (`navOrdonnee()` dans `_generator/layout.js`) applique cet ordre au menu du haut et au menu mobile. Une clé inconnue est ignorée ; un lien absent du réglage garde sa place par défaut, après ceux qui sont rangés. Contact reste en dernier dans le menu mobile.
+- Le module installé dans le WordPress local est une copie : après une modification de `backend/pose-parquet-core`, recopier les fichiers changés dans `wp-content/plugins/pose-parquet-core`.
+
+## En-tête des articles, guides, tutoriels et motifs (24 novembre 2026)
+
+- Sur ordinateur (à partir de 62rem), l'en-tête est en deux colonnes de même largeur, centrées en hauteur (`css/pages/article.css`). L'introduction fait au plus 58 caractères de large. Avant, la colonne de droite (0,65fr, 42ch) était trop étroite : une introduction longue montait nettement plus haut que le titre. Le mobile ne change pas.

@@ -270,12 +270,46 @@ final class MonSite {
 		}
 		echo '<tbody>';
 		foreach ( $champs as $d ) {
-			if ( $d['type'] !== 'texte' ) {
+			if ( $d['type'] !== 'texte' || $d['cle'] === self::CLE_ORDRE ) {
 				continue;
 			}
 			self::ligne( $d, self::par_cle( $tous, $d['cle'] . '_afficher' ), $valeurs );
 		}
 		echo '</tbody></table>';
+	}
+
+	private const CLE_ORDRE  = 'nav_ordre';
+	private const MENU_ORDRE = [ 'guides', 'motifs', 'tutoriels', 'inspiration', 'outils', 'blog', 'a_propos' ];
+
+	private static function ordre_menu( array $champs, array $valeurs ): void {
+		$ordre = self::par_cle( $champs, self::CLE_ORDRE );
+		if ( ! $ordre ) {
+			return;
+		}
+		$connues = array_values( array_filter( self::MENU_ORDRE, static fn( string $c ): bool => self::par_cle( $champs, 'nav_' . $c ) !== null ) );
+		$voulu   = array_map( 'trim', explode( ',', (string) ( $valeurs[ self::CLE_ORDRE ] ?? $ordre['defaut'] ) ) );
+		$liste   = array_values( array_unique( array_merge( array_intersect( $voulu, $connues ), $connues ) ) );
+
+		Socle::carte_ouvrir( __( 'Ordre du menu', 'pose-parquet-core' ) );
+		echo '<p class="adm-carte__aide">' . esc_html__( 'Glissez les liens ou utilisez les flèches, puis enregistrez. Le même ordre s’applique au menu ordinateur et au menu mobile. Blog n’apparaît sur le site que s’il y a au moins un article publié.', 'pose-parquet-core' ) . '</p>';
+		echo '<ol class="adm-ordre" data-pp-ordre>';
+		foreach ( $liste as $cle ) {
+			$nom = (string) ( $valeurs[ 'nav_' . $cle ] ?? '' );
+			if ( $nom === '' ) {
+				$d   = self::par_cle( $champs, 'nav_' . $cle );
+				$nom = (string) ( $d['defaut'] ?? $cle );
+			}
+			echo '<li class="adm-ordre__ligne" draggable="true" data-cle="' . esc_attr( $cle ) . '">';
+			echo '<span class="adm-ordre__poignee" aria-hidden="true"></span>';
+			echo '<span class="adm-ordre__nom">' . esc_html( $nom ) . '</span>';
+			echo '<button type="button" class="adm-ordre__fleche" data-pp-monter aria-label="' . esc_attr( sprintf( __( 'Monter « %s »', 'pose-parquet-core' ), $nom ) ) . '">↑</button>';
+			echo '<button type="button" class="adm-ordre__fleche" data-pp-descendre aria-label="' . esc_attr( sprintf( __( 'Descendre « %s »', 'pose-parquet-core' ), $nom ) ) . '">↓</button>';
+			echo '</li>';
+		}
+		echo '</ol>';
+		echo '<input type="hidden" name="pp_site[' . esc_attr( self::CLE_ORDRE ) . ']" value="' . esc_attr( implode( ',', $liste ) ) . '" data-pp-ordre-valeur />';
+		echo '<p class="screen-reader-text" aria-live="polite" data-pp-ordre-annonce></p>';
+		Socle::carte_fermer();
 	}
 
 
@@ -292,6 +326,8 @@ final class MonSite {
 			self::liste( $mobile, $champs, $valeurs );
 		}
 		Socle::carte_fermer();
+
+		self::ordre_menu( $champs, $valeurs );
 
 		Socle::carte_ouvrir( __( 'Boutons de l’en-tête', 'pose-parquet-core' ) );
 		$boutons = $groupe( 'En-tête' );

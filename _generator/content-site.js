@@ -28,6 +28,8 @@ const SITE_CHAMPS = [
   ...nav('tutoriels', 'Tutoriels', 'Navigation'),
   ...nav('inspiration', 'Inspiration', 'Navigation'),
   ...nav('outils', 'Outils', 'Navigation'),
+  ...nav('blog', 'Blog', 'Navigation'),
+  { cle: 'nav_ordre', groupe: 'Navigation', libelle: 'Ordre du menu', type: 'texte', max: 200, defaut: 'guides,motifs,tutoriels,inspiration,outils,blog,a_propos', aide: 'Clés des liens du menu, dans l’ordre, séparées par des virgules. Se règle par glisser-déposer dans Mon site.' },
   ...nav('a_propos', 'À propos', 'Navigation (menu mobile)'),
   ...nav('contact', 'Contact', 'Navigation (menu mobile)'),
 

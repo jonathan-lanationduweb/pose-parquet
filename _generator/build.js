@@ -93,6 +93,39 @@ const write = (relPath, content) => {
 const frDate = (iso) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
+const ORGANISATION = () => ({
+  '@type': 'Organization',
+  '@id': `${SITE.domain}/#organisation`,
+  name: SITE.name,
+  url: SITE.domain,
+  logo: `${SITE.domain}/${REGLAGES.logo && REGLAGES.logo.chemin || 'assets/icons/icon-512.png'}`,
+});
+
+const ENTITES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#039;': "'", '&nbsp;': ' ', '&rsquo;': '’', '&lsquo;': '‘', '&hellip;': '…' };
+const texteBrut = (html) =>
+  String(html)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:amp|lt|gt|quot|nbsp|rsquo|lsquo|hellip|#0?39);/g, (e) => ENTITES[e])
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function etapesHowTo(item) {
+  const etapes = etapesVisibles(item.body);
+  return { name: item.h1, ...(etapes.length ? { step: etapes } : {}) };
+}
+
+function etapesVisibles(html) {
+  const liste = String(html || '').match(/<ol\b[^>]*class="[^"]*\bsteps\b[^"]*"[^>]*>([\s\S]*?)<\/ol>/i);
+  if (!liste) return [];
+  return [...liste[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+    .map((m, i) => {
+      const titre = (m[1].match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i) || [])[1];
+      const texte = texteBrut(m[1].replace(/<h3\b[^>]*>[\s\S]*?<\/h3>/i, ''));
+      return { '@type': 'HowToStep', position: i + 1, ...(titre ? { name: texteBrut(titre) } : {}), text: texte || texteBrut(titre || '') };
+    })
+    .filter((e) => e.text);
+}
+
 
 
 
@@ -310,9 +343,10 @@ function editorialPage(item, options) {
       inLanguage: 'fr-FR',
       ...((Object.hasOwn(item, 'structuredDate') ? item.structuredDate : item.date) ? { datePublished: item.structuredDate || item.date } : {}),
       ...(item.updated ? { dateModified: item.updated } : {}),
-      author: { '@type': 'Organization', name: SITE.name, url: `${SITE.domain}/a-propos/` },
-      publisher: { '@type': 'Organization', name: SITE.name },
+      author: ORGANISATION(),
+      publisher: ORGANISATION(),
       mainEntityOfPage: `${SITE.domain}/${dir}${item.slug}.html`,
+      ...(jsonldType === 'HowTo' ? etapesHowTo(item) : {}),
     },
   ];
   if (item.faq && item.faq.length) jsonld.push(faqJsonLd(item.faq));
@@ -415,7 +449,26 @@ function asideGuide() {
 
 
 
+function nettoyerBlog(garder) {
+  const dossier = path.join(ROOT, 'blog');
+  if (!fs.existsSync(dossier)) return;
+  for (const entree of fs.readdirSync(dossier, { withFileTypes: true })) {
+    const nom = entree.name;
+    const cible = path.join(dossier, nom);
+    if (entree.isFile() && nom.endsWith('.html')) {
+      const cle = nom === 'index.html' ? 'index' : nom.slice(0, -5);
+      if (!garder.has(cle)) fs.rmSync(cible);
+    } else if (entree.isDirectory() && !garder.has(nom)) {
+      const contenu = fs.readdirSync(cible);
+      if (contenu.every((f) => f === 'index.html')) fs.rmSync(cible, { recursive: true });
+    }
+  }
+  if (!fs.readdirSync(dossier).length) fs.rmdirSync(dossier);
+}
+
 function buildBlog() {
+  nettoyerBlog(new Set(ARTICLES.length ? ['index', ...ARTICLES.map((a) => a.slug)] : []));
+  if (!ARTICLES.length) return;
   const aside = asideGuide();
   ARTICLES.forEach((article) => {
     write(`blog/${article.slug}.html`, editorialPage(article, { section: 'blog', sectionLabel: 'Blog', dir: 'blog/', aside }));
@@ -423,11 +476,9 @@ function buildBlog() {
 
   const page = PAGES['blog'];
   const crumbs = breadcrumb('../', [{ label: 'Accueil', href: 'index.html' }, { label: page.nom }]);
-  const liste = ARTICLES.length
-    ? `<div class="grid grid--3" id="liste-blog">
+  const liste = `<div class="grid grid--3" id="liste-blog">
             ${ARTICLES.map((article) => articleCard(article, '../', 'blog/')).join('\n            ')}
-          </div>`
-    : `<p class="empty-note">Les premiers articles arrivent bientôt. En attendant, les <a href="../guides/">guides</a> répondent aux questions les plus fréquentes.</p>`;
+          </div>`;
 
   write(
     'blog/index.html',
@@ -438,7 +489,6 @@ function buildBlog() {
       depth: 1,
       css: ['css/pages/listing.css'],
       jsonld: [crumbs.jsonld],
-      ...(ARTICLES.length ? {} : { robots: 'noindex, follow' }),
       body: `      ${crumbs.html}
       <header class="page-hero">
         <div class="wrap-wide page-hero__grid">
@@ -1975,14 +2025,7 @@ function buildHome() {
           description: SITE.baseline,
           publisher: { '@id': `${SITE.domain}/#organisation` },
         },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          '@id': `${SITE.domain}/#organisation`,
-          name: SITE.name,
-          url: SITE.domain,
-          logo: `${SITE.domain}/${REGLAGES.logo && REGLAGES.logo.chemin || 'assets/icons/icon-512.png'}`,
-        },
+        { '@context': 'https://schema.org', ...ORGANISATION() },
         faqJsonLd(FAQ_ACCUEIL()),
       ],
       body,

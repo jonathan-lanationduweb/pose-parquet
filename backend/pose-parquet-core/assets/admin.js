@@ -139,4 +139,71 @@
 
   var recherche = document.querySelector('#post-search-input');
   if (recherche && t.recherche && t.recherche !== '…') recherche.placeholder = t.recherche;
+
+  document.querySelectorAll('[data-pp-ordre]').forEach(function (liste) {
+    var carte = liste.parentNode;
+    var valeur = carte.querySelector('[data-pp-ordre-valeur]');
+    var annonce = carte.querySelector('[data-pp-ordre-annonce]');
+    var tenu = null;
+
+    function lignes() {
+      return Array.prototype.slice.call(liste.querySelectorAll('[data-cle]'));
+    }
+
+    function maj(ligne) {
+      var toutes = lignes();
+      valeur.value = toutes.map(function (l) { return l.getAttribute('data-cle'); }).join(',');
+      toutes.forEach(function (l, i) {
+        l.querySelector('[data-pp-monter]').disabled = i === 0;
+        l.querySelector('[data-pp-descendre]').disabled = i === toutes.length - 1;
+      });
+      if (ligne && annonce) {
+        var nom = ligne.querySelector('.adm-ordre__nom').textContent;
+        annonce.textContent = nom + ' : position ' + (toutes.indexOf(ligne) + 1) + ' sur ' + toutes.length;
+      }
+    }
+
+    liste.addEventListener('click', function (e) {
+      var bouton = e.target.closest('[data-pp-monter], [data-pp-descendre]');
+      if (!bouton) return;
+      var ligne = bouton.closest('[data-cle]');
+      if (bouton.hasAttribute('data-pp-monter') && ligne.previousElementSibling) {
+        liste.insertBefore(ligne, ligne.previousElementSibling);
+      } else if (bouton.hasAttribute('data-pp-descendre') && ligne.nextElementSibling) {
+        liste.insertBefore(ligne.nextElementSibling, ligne);
+      }
+      maj(ligne);
+      bouton.focus();
+    });
+
+    liste.addEventListener('dragstart', function (e) {
+      tenu = e.target.closest('[data-cle]');
+      if (!tenu) return;
+      tenu.classList.add('adm-ordre__ligne--tenue');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', tenu.getAttribute('data-cle'));
+    });
+
+    liste.addEventListener('dragover', function (e) {
+      if (!tenu) return;
+      e.preventDefault();
+      var cible = e.target.closest('[data-cle]');
+      if (!cible || cible === tenu) return;
+      var r = cible.getBoundingClientRect();
+      liste.insertBefore(tenu, e.clientY < r.top + r.height / 2 ? cible : cible.nextElementSibling);
+    });
+
+    liste.addEventListener('drop', function (e) {
+      if (tenu) e.preventDefault();
+    });
+
+    liste.addEventListener('dragend', function () {
+      if (!tenu) return;
+      tenu.classList.remove('adm-ordre__ligne--tenue');
+      maj(tenu);
+      tenu = null;
+    });
+
+    maj(null);
+  });
 })();
