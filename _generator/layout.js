@@ -8,7 +8,7 @@ const POLICE_TITRE = aPrecharger('Instrument Serif');
 const POLICE_TEXTE = aPrecharger('Inter');
 
 
-const { REGLAGES } = require('./content-site');
+const { REGLAGES, MENUS } = require('./content-site');
 const T = require('./textes');
 const { logoWebp } = require('./images-webp');
 const avecWebp = (p, chemin, img) => {
@@ -51,6 +51,19 @@ const visibles = (liste) =>
   liste.filter((item) => REGLAGES[`nav_${item.cle}_afficher`] && (!item.siArticles || require('./content-blog').ARTICLES.length)).map((item) => ({ ...item, label: T.texte(REGLAGES[`nav_${item.cle}`]) }));
 
 
+const aDesArticles = () => require('./content-blog').ARTICLES.length > 0;
+const estExterne = (lien) => /^https?:\/\//i.test(lien);
+const hrefMenu = (p, lien) => (estExterne(lien) ? lien : `${p}${lien}`);
+const HOTES_COMMERCIAUX = /^https?:\/\/(?:[^/]*\.)?(?:premibel\.fr|allure-design\.com)(?:[/:?#]|$)/i;
+const relMenu = (lien) => (!estExterne(lien) ? '' : HOTES_COMMERCIAUX.test(lien) ? ' rel="sponsored noopener"' : ' rel="noopener"');
+const liensMenu = (cle) => {
+  const m = MENUS[cle];
+  if (!m) return null;
+  return m.liens
+    .filter((l) => aDesArticles() || !/^blog\/?(?:$|[#?])/.test(l.lien))
+    .map((l) => ({ href: l.lien, label: T.texte(l.libelle), section: estExterne(l.lien) ? '' : l.lien.split(/[/#.]/)[0] }));
+};
+
 const motsDuNom = () => {
   const [premier, ...suite] = String(REGLAGES.nom).split(' ');
   return [T.texte(premier), T.texte(suite.join(' '))];
@@ -67,15 +80,18 @@ const mark = symbol('brand__mark');
 const arrow = `<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg>`;
 
 function header(p) {
-  const links = visibles(navOrdonnee()).map(
+  const duMenu = liensMenu('pp_principal');
+  const principaux = duMenu || visibles(navOrdonnee());
+  const links = principaux.map(
     (item) =>
-      `<li><a class="nav__link" href="${p}${item.href}" data-nav-section="${item.section}">${item.label}</a></li>`
+      `<li><a class="nav__link" href="${hrefMenu(p, item.href)}"${relMenu(item.href)}${item.section ? ` data-nav-section="${item.section}"` : ''}>${item.label}</a></li>`
   ).join('\n            ');
 
-  const drawerLinks = visibles([...navOrdonnee(), ...DRAWER_EXTRA])
+  const extras = visibles(DRAWER_EXTRA).filter((x) => !duMenu || !duMenu.some((i) => i.href === x.href));
+  const drawerLinks = [...principaux, ...extras]
     .map(
       (item, index) =>
-        `<a class="drawer__link" href="${p}${item.href}"><span>${String(index + 1).padStart(2, '0')}</span>${item.label}</a>`
+        `<a class="drawer__link" href="${hrefMenu(p, item.href)}"${relMenu(item.href)}><span>${String(index + 1).padStart(2, '0')}</span>${item.label}</a>`
     )
     .join('\n          ');
 
@@ -141,7 +157,14 @@ function footer(p) {
       title: T.texte(R.pied_col_apropos),
       links: [...lien('a-propos/methode-editoriale.html', 'methode'), ...lien('contact/', 'contact'), ...lien('projet/', 'projet')],
     },
-  ].filter((group) => group.links.length);
+  ];
+  const colonnesMenus = ['pp_pied_col_1', 'pp_pied_col_2', 'pp_pied_col_3'];
+  const groupes = (colonnesMenus.some((c) => MENUS[c])
+    ? colonnesMenus.filter((c) => MENUS[c]).map((c) => ({ title: T.texte(MENUS[c].titre), links: liensMenu(c).map((l) => [l.href, l.label]) }))
+    : groups
+  ).filter((group) => group.links.length);
+  const legaux = liensMenu('pp_pied_legal')
+    || [['mentions-legales/', 'Mentions légales'], ['confidentialite/', 'Confidentialité et cookies'], ['plan-du-site/', 'Plan du site']].map(([href, label]) => ({ href, label }));
 
 
   const destinations = [
@@ -161,12 +184,12 @@ function footer(p) {
             <p class="footer__baseline">${T.texte(R.pied_presentation)}</p>
           </div>
           <nav class="footer__nav" aria-label="Pied de page">
-            ${groups
+            ${groupes
               .map(
                 (group, i) => `<div class="footer__col" role="group" aria-labelledby="pied-col-${i}">
               <p class="footer__col-titre" id="pied-col-${i}">${group.title}</p>
               <ul>
-                ${group.links.map(([href, label]) => `<li><a href="${p}${href}">${label}</a></li>`).join('')}
+                ${group.links.map(([href, label]) => `<li><a href="${hrefMenu(p, href)}"${relMenu(href)}>${label}</a></li>`).join('')}
               </ul>
             </div>`
               )
@@ -198,11 +221,9 @@ function footer(p) {
           ${destinations.length ? `<p class="footer__orientation">${destinations.join(', ')} : ${T.texte(R.pied_orientation)} <a href="${p}a-propos/#liens-commerciaux">${T.texte(R.pied_liens_commerciaux)}</a></p>` : ''}
           <p>${T.texte(R.pied_credits)}</p>
 
-          <ul class="footer__legal">
-            <li><a href="${p}mentions-legales/">Mentions légales</a></li>
-            <li><a href="${p}confidentialite/">Confidentialité et cookies</a></li>
-            <li><a href="${p}plan-du-site/">Plan du site</a></li>
-          </ul>
+          ${legaux.length ? `<ul class="footer__legal">
+            ${legaux.map((l) => `<li><a href="${hrefMenu(p, l.href)}"${relMenu(l.href)}>${l.label}</a></li>`).join('\n            ')}
+          </ul>` : ''}
         </div>
       </div>
     </footer>`;

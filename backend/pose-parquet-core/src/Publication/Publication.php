@@ -170,6 +170,9 @@ final class Publication {
 		if ( ( $pub['site'] ?? null ) != ( $cur['site'] ?? null ) ) {
 			$out[] = [ 'type' => 'site', 'libelle' => __( 'Mon site', 'pose-parquet-core' ), 'changement' => __( 'modifié', 'pose-parquet-core' ) ];
 		}
+		if ( ( $pub['menus'] ?? null ) != ( $cur['menus'] ?? null ) ) {
+			$out[] = [ 'type' => 'site', 'libelle' => __( 'Menus', 'pose-parquet-core' ), 'changement' => __( 'modifiés', 'pose-parquet-core' ) ];
+		}
 		if ( ( $pub['maintenance'] ?? null ) != ( $cur['maintenance'] ?? null ) ) {
 
 			$avant = ! empty( $pub['maintenance']['actif'] );

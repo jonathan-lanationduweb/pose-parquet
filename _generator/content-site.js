@@ -70,4 +70,6 @@ const SITE_CHAMPS = [
 
 const REGLAGES = defauts(SITE_CHAMPS);
 
-module.exports = { SITE_CHAMPS, REGLAGES };
+const MENUS = {};
+
+module.exports = { SITE_CHAMPS, REGLAGES, MENUS };

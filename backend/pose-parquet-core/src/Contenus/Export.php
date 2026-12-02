@@ -47,6 +47,7 @@ final class Export {
 			'pages'        => array_map( [ self::class, 'page' ], self::publies( Types::PAGE ) ),
 
 			'site'         => \PoseParquet\Core\Site\MonSite::pour_export(),
+			'menus'        => \PoseParquet\Core\Site\Menus::pour_export(),
 		];
 	}
 

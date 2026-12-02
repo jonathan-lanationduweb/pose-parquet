@@ -93,8 +93,8 @@ final class MonSite {
 		check_admin_referer( self::ACTION );
 		$schema = self::schema();
 		$onglet = isset( $_POST['pp_onglet'] ) ? sanitize_key( wp_unslash( $_POST['pp_onglet'] ) ) : '';
-		$champs = self::champs_de( $schema, $onglet );
-		$recu   = isset( $_POST['pp_site'] ) && is_array( $_POST['pp_site'] ) ? wp_unslash( $_POST['pp_site'] ) : [];
+		$champs = array_values( array_filter( self::champs_de( $schema, $onglet ), [ self::class, 'hors_menus' ] ) );
+		$recu  = isset( $_POST['pp_site'] ) && is_array( $_POST['pp_site'] ) ? wp_unslash( $_POST['pp_site'] ) : [];
 		$avant  = self::valeurs();
 
 		[ $valeurs, $refus ] = Structure::nettoyer( $champs, $recu, $avant );
@@ -278,6 +278,23 @@ final class MonSite {
 		echo '</tbody></table>';
 	}
 
+	public static function hors_menus( array $d ): bool {
+		$g = (string) $d['groupe'];
+		if ( str_starts_with( $g, 'Navigation' ) && Menus::actif( Menus::PRINCIPAL ) ) {
+			return false;
+		}
+		return ! ( str_starts_with( $g, 'Pied de page — liens' ) && Menus::pied_actif() );
+	}
+
+	private static function renvoi_menus( string $titre, string $aide ): void {
+		Socle::carte_ouvrir( $titre );
+		echo '<p class="adm-carte__aide">' . esc_html( $aide ) . '</p>';
+		if ( current_user_can( 'edit_theme_options' ) ) {
+			echo '<p><a class="adm-bouton" href="' . esc_url( Menus::url_admin() ) . '">' . esc_html__( 'Gérer les menus', 'pose-parquet-core' ) . '</a></p>';
+		}
+		Socle::carte_fermer();
+	}
+
 	private const CLE_ORDRE  = 'nav_ordre';
 	private const MENU_ORDRE = [ 'guides', 'motifs', 'tutoriels', 'inspiration', 'outils', 'blog', 'a_propos' ];
 
@@ -317,17 +334,24 @@ final class MonSite {
 	private static function onglet_entete( array $champs, array $valeurs ): void {
 		$groupe = static fn( string $g ): array => array_values( array_filter( $champs, static fn( array $d ): bool => $d['groupe'] === $g ) );
 		echo '<div class="adm-colonnes-2">';
-		Socle::carte_ouvrir( __( 'Navigation', 'pose-parquet-core' ) );
-		echo '<p class="adm-carte__aide">' . esc_html__( 'Menu principal (ordinateur et mobile). Les adresses suivent l’arborescence du site.', 'pose-parquet-core' ) . '</p>';
-		self::liste( $groupe( 'Navigation' ), $champs, $valeurs, __( 'Page', 'pose-parquet-core' ) );
-		$mobile = $groupe( 'Navigation (menu mobile)' );
-		if ( $mobile ) {
-			echo '<h3 class="adm-carte__sous-titre">' . esc_html__( 'Menu mobile seulement', 'pose-parquet-core' ) . '</h3>';
-			self::liste( $mobile, $champs, $valeurs );
-		}
-		Socle::carte_fermer();
+		if ( Menus::actif( Menus::PRINCIPAL ) ) {
+			self::renvoi_menus(
+				__( 'Navigation', 'pose-parquet-core' ),
+				__( 'Les liens du menu principal, leur ordre et leurs libellés se gèrent dans Apparence › Menus, emplacement « Menu principal ». Le menu mobile reprend les mêmes liens. Blog n’apparaît sur le site que s’il y a au moins un article publié.', 'pose-parquet-core' )
+			);
+		} else {
+			Socle::carte_ouvrir( __( 'Navigation', 'pose-parquet-core' ) );
+			echo '<p class="adm-carte__aide">' . esc_html__( 'Menu principal (ordinateur et mobile). Les adresses suivent l’arborescence du site.', 'pose-parquet-core' ) . '</p>';
+			self::liste( $groupe( 'Navigation' ), $champs, $valeurs, __( 'Page', 'pose-parquet-core' ) );
+			$mobile = $groupe( 'Navigation (menu mobile)' );
+			if ( $mobile ) {
+				echo '<h3 class="adm-carte__sous-titre">' . esc_html__( 'Menu mobile seulement', 'pose-parquet-core' ) . '</h3>';
+				self::liste( $mobile, $champs, $valeurs );
+			}
+			Socle::carte_fermer();
 
-		self::ordre_menu( $champs, $valeurs );
+			self::ordre_menu( $champs, $valeurs );
+		}
 
 		Socle::carte_ouvrir( __( 'Boutons de l’en-tête', 'pose-parquet-core' ) );
 		$boutons = $groupe( 'En-tête' );
@@ -362,6 +386,14 @@ final class MonSite {
 		echo '</div>';
 		Socle::carte_fermer();
 
+
+		if ( Menus::pied_actif() ) {
+			self::renvoi_menus(
+				__( 'Liens du pied de page', 'pose-parquet-core' ),
+				__( 'Les colonnes du pied de page et la ligne des mentions se gèrent dans Apparence › Menus, emplacements « Pied de page ». Le nom de chaque menu devient le titre de sa colonne.', 'pose-parquet-core' )
+			);
+			return;
+		}
 
 		$colonnes = [];
 		foreach ( $liens as $d ) {

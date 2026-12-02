@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { SITE_CHAMPS, REGLAGES } = require('./content-site');
+const { SITE_CHAMPS, REGLAGES, MENUS } = require('./content-site');
 const { valider } = require('./valider-wordpress');
 
 const RACINE = path.join(__dirname, '..');
@@ -119,6 +119,36 @@ function valeurChamp(def, v, avertir, lieu) {
   }
   if (typeof v === 'string' && !v.trim()) return def.masquable ? '' : undefined;
   return typeof v === 'string' ? v : undefined;
+}
+
+
+const EMPLACEMENTS_MENUS = ['pp_principal', 'pp_pied_col_1', 'pp_pied_col_2', 'pp_pied_col_3', 'pp_pied_legal'];
+
+function lienMenu(lien) {
+  if (typeof lien !== 'string' || lien.length > 300) return null;
+  if (/^https?:\/\/[^\s"'<>]+$/i.test(lien)) return lien;
+  return /^[a-z0-9\-_/.]*(#[A-Za-z0-9\-_]+)?$/.test(lien) && !lien.startsWith('/') && !lien.includes('..') ? lien : null;
+}
+
+function lireMenus(menus, avertir) {
+  const out = {};
+  if (!menus || typeof menus !== 'object' || Array.isArray(menus)) return out;
+  for (const cle of EMPLACEMENTS_MENUS) {
+    const m = menus[cle];
+    if (!m || typeof m !== 'object' || !Array.isArray(m.liens)) continue;
+    const liens = [];
+    for (const l of m.liens.slice(0, 12)) {
+      const libelle = l && typeof l.libelle === 'string' ? l.libelle.trim().slice(0, 40) : '';
+      const lien = l && lienMenu(l.lien);
+      if (!libelle || lien === null) {
+        avertir(`Menus → ${cle} : lien « ${libelle || '?'} » ignoré (adresse refusée).`);
+        continue;
+      }
+      liens.push({ libelle, lien });
+    }
+    out[cle] = { titre: typeof m.titre === 'string' ? m.titre.trim().slice(0, 40) : '', liens };
+  }
+  return out;
 }
 
 
@@ -250,6 +280,10 @@ function appliquer({ GUIDES, TUTOS, ARTICLES = [], PAGES, INSPIRATION_PHOTOS, PH
       if (v !== undefined) REGLAGES[def.cle] = v;
     }
   }
+
+
+  for (const cle of Object.keys(MENUS)) delete MENUS[cle];
+  Object.assign(MENUS, lireMenus(wp.menus, avertir));
 
 
   for (const p of wp.pages || []) {
@@ -432,4 +466,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { appliquer, charger, pageMaintenance, tirer, INSTANTANE, texteSur };
+module.exports = { appliquer, charger, pageMaintenance, tirer, INSTANTANE, texteSur, lireMenus };
