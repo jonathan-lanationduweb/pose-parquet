@@ -11,6 +11,7 @@ if (!['plugin', 'site'].includes(type) || !argument) {
 const destination = path.resolve(argument);
 if (fs.existsSync(destination)) throw new Error('Le dossier cible existe déjà : utiliser un nouveau dossier, rien ne sera effacé.');
 const manifeste = [];
+const optionalDirs = new Set(['blog']);
 const publicDirs = ['a-propos', 'blog', 'confidentialite', 'contact', 'guides', 'inspiration', 'mentions-legales', 'motifs', 'outils', 'plan-du-site', 'projet', 'tutoriels'];
 const assetDirs = ['dist', 'fonts', 'icons', 'images', 'materials', 'textures', 'videos'];
 const publicFiles = ['index.html', '404.html', 'maintenance.html', 'config.js', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'favicon.ico'];
@@ -46,10 +47,10 @@ const sources = type === 'plugin'
 for (const [source] of sources) {
   const rel = path.relative(source, destination);
   if (!rel || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel))) throw new Error('Destination incluse dans un arbre source.');
-  if (!fs.existsSync(source)) throw new Error(`Source obligatoire absente : ${path.relative(root, source)}`);
+  if (!fs.existsSync(source) && !optionalDirs.has(path.relative(root, source))) throw new Error(`Source obligatoire absente : ${path.relative(root, source)}`);
 }
 fs.mkdirSync(destination, { recursive: true });
-for (const [source, relatif] of sources) copier(source, relatif);
+for (const [source, relatif] of sources) if (fs.existsSync(source)) copier(source, relatif);
 if (type === 'site') {
   fs.writeFileSync(path.join(destination, '.nojekyll'), '');
   if (fs.existsSync(path.join(root, 'CNAME'))) copier(path.join(root, 'CNAME'), 'CNAME');
