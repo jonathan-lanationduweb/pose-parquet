@@ -1938,5 +1938,112 @@
   "allure_libelle": "Allure Design",
   "allure_url": "https://www.allure-design.com/",
   "allure_afficher": true
+ },
+ "menus": {
+  "pp_principal": {
+   "titre": "Menu principal",
+   "liens": [
+    {
+     "libelle": "Guides",
+     "lien": "guides/"
+    },
+    {
+     "libelle": "Motifs",
+     "lien": "motifs/"
+    },
+    {
+     "libelle": "Blog",
+     "lien": "blog/"
+    },
+    {
+     "libelle": "Tutoriels",
+     "lien": "tutoriels/"
+    },
+    {
+     "libelle": "Inspiration",
+     "lien": "inspiration/"
+    },
+    {
+     "libelle": "Outils",
+     "lien": "outils/"
+    },
+    {
+     "libelle": "À propos",
+     "lien": "a-propos/"
+    }
+   ]
+  },
+  "pp_pied_col_1": {
+   "titre": "Comprendre",
+   "liens": [
+    {
+     "libelle": "Guides",
+     "lien": "guides/"
+    },
+    {
+     "libelle": "Motifs",
+     "lien": "motifs/"
+    },
+    {
+     "libelle": "Tutoriels",
+     "lien": "tutoriels/"
+    },
+    {
+     "libelle": "Blog",
+     "lien": "blog/"
+    }
+   ]
+  },
+  "pp_pied_col_2": {
+   "titre": "Outils",
+   "liens": [
+    {
+     "libelle": "Visualiser ma pièce",
+     "lien": "outils/studio.html"
+    },
+    {
+     "libelle": "Mode Plan",
+     "lien": "outils/simulateur-pose.html"
+    },
+    {
+     "libelle": "Inspiration",
+     "lien": "inspiration/"
+    }
+   ]
+  },
+  "pp_pied_col_3": {
+   "titre": "À propos",
+   "liens": [
+    {
+     "libelle": "Notre méthode",
+     "lien": "a-propos/methode-editoriale.html"
+    },
+    {
+     "libelle": "Contact",
+     "lien": "contact/"
+    },
+    {
+     "libelle": "Votre projet",
+     "lien": "projet/"
+    }
+   ]
+  },
+  "pp_pied_legal": {
+   "titre": "Mentions légales",
+   "liens": [
+    {
+     "libelle": "Mentions légales",
+     "lien": "mentions-legales/"
+    },
+    {
+     "libelle": "Confidentialité et cookies",
+     "lien": "confidentialite/"
+    },
+    {
+     "libelle": "Plan du site",
+     "lien": "plan-du-site/"
+    }
+   ]
+  }
  }
 }

@@ -61,6 +61,7 @@ final class Plugin {
 
 
 		Types::register();
+		\PoseParquet\Core\Site\Menus::register();
 
 
 		MaintenancePage::register();
